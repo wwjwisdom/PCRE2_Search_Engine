@@ -24,7 +24,7 @@ namespace Util_ns
                 while(std::getline(ifs,line))
                 {
                     (*out) += line;
-		    (*out) += "\n";
+		            (*out) += "\n";
                 }
                 
                 ifs.close();

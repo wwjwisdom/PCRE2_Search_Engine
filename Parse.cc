@@ -29,7 +29,6 @@ int main()
         std::cerr << "Get all html Path err" << "\n";
     }
 
-
     // 1.根据每个html文件的文件路径，将其中的内容做解析
     std::vector<DocInfo_t> NewDoc;
     if (!Parse(htmlpath, &NewDoc))
@@ -58,10 +57,9 @@ bool GetAllHtmlPath(const std::string &root, std::vector<std::string> *out)
         return false;
     }
 
-
     // 2.定义空迭代器，用于判断递归结束,并开始递归遍历文件或目录
     fs::recursive_directory_iterator end;
-    for (fs::recursive_directory_iterator begin(root_path); begin != end;begin++)
+    for (fs::recursive_directory_iterator begin(root_path); begin != end; begin++)
     {
         if (!fs::is_regular_file(*begin)) // 不是常规文件
             continue;
@@ -102,53 +100,32 @@ bool Remove_Label(const std::string &src_str, std::string *content)
     };
 
     enum status s = LABLE;
-        for( char c : src_str){
-        switch(s){
-            case LABLE:
-                if(c == '>') s = CONTENT;
-                break;
-            case CONTENT:
-                if(c == '<') s = LABLE;
-                else {
-      //我们不想保留原始文件中的\n,因为我们想用\n作为html解析之后文本的分隔符
-                  if(c == '\n') {c = ' ';
-		     std::cout << "1: " << c;}
-                      content->push_back(c);
-                                                              
-                    }
-                                                                              break;
-                                                                                          default:
-                                                                                                          break;
-                                                                                                                  }
-                                                                                                                      }
-      
-
-
-    // 首先遍历src_str
-//    for (auto ch : src_str)
-//    {
-//        switch (s)
-//        {
-//        case LABEL:
-//            if(ch == '>') 
-//                s = CONTENT;
-//            break;
-//        case CONTENT:
-//            if (ch == '<')
-//                s = LABEL;
-//            else
-//            {
-//                if (ch == '\n')
-//                    (*content) += " ";
-//                else
-//                    (*content) += ch;
-//            }
-//        default:
-//            break;
-//        }
-//        
-//    }
-//
+   
+    //首先遍历src_str
+       for (auto ch : src_str)
+       {
+           switch (s)
+           {
+           case LABLE:
+               if(ch == '>')
+                   s = CONTENT;
+               break;
+           case CONTENT:
+               if (ch == '<')
+                   s = LABLE;
+               else
+               {
+                   if (ch == '\n')
+                       (*content) += " ";
+                   else
+                       (*content) += ch;
+               }
+           default:
+               break;
+           }
+    
+       }
+    
     return true;
 }
 
@@ -164,7 +141,7 @@ bool Spilt_Url(std::string &raw_url, std::string *actual_url)
     return true;
 }
 
-void DebugForParse(const DocInfo_t& doc)
+void DebugForParse(const DocInfo_t &doc)
 {
     std::cout << "title: " << doc.title << "\n";
     std::cout << "content: " << doc.content << "\n";
@@ -193,7 +170,7 @@ bool Parse(std::vector<std::string> &htmlpath, std::vector<DocInfo_t> *out)
         std::string _url;
         if (!Spilt_Url(htmlpath[i], &_url))
             continue;
-        
+
         // 4.创建doc对象，并将其添加到输出参数中
         DocInfo_t doc;
         doc.title = std::move(_title);
@@ -202,23 +179,23 @@ bool Parse(std::vector<std::string> &htmlpath, std::vector<DocInfo_t> *out)
 
         (*out).emplace_back(std::move(doc));
 
-        //DebugForParse((*out)[0]);
-        //break;
+        // DebugForParse((*out)[0]);
+        // break;
     }
     return true;
 }
 #define SEP '\3'
 bool SaveFile(const std::string &path, std::vector<DocInfo_t> &input)
 {
-    //0.以二进制方式打开文件，不希望进行编码
-    std::ofstream ofs(dstpath,std::ios::binary);
-    if(!ofs.is_open())
+    // 0.以二进制方式打开文件，不希望进行编码
+    std::ofstream ofs(dstpath, std::ios::binary);
+    if (!ofs.is_open())
     {
         std::cerr << "open file err,path is " << path << "\n";
         return false;
     }
-    //1.写入内容到文件中
-    for(auto& doc:input)
+    // 1.写入内容到文件中
+    for (auto &doc : input)
     {
         std::string out_str = doc.title;
         out_str += SEP;
@@ -227,7 +204,7 @@ bool SaveFile(const std::string &path, std::vector<DocInfo_t> &input)
         out_str += doc.url;
         out_str += '\n';
 
-        ofs.write(out_str.c_str(),out_str.size());
+        ofs.write(out_str.c_str(), out_str.size());
     }
 
     ofs.close();
