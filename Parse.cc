@@ -98,35 +98,57 @@ bool Remove_Label(const std::string &src_str, std::string *content)
     enum status
     {
         CONTENT,
-        LABEL
+        LABLE
     };
 
-    enum status s = LABEL;
-    // 首先遍历src_str
-    for (auto ch : src_str)
-    {
-        switch (s)
-        {
-        case LABEL:
-            if(ch == '>') 
-                s = CONTENT;
-            break;
-        case CONTENT:
-            if (ch == '<')
-                s = LABEL;
-            else
-            {
-                if (ch == '\n')
-                    (*content) += ' ';
-                else
-                    (*content) += ch;
-            }
-        default:
-            break;
-        }
-        
-    }
+    enum status s = LABLE;
+        for( char c : src_str){
+        switch(s){
+            case LABLE:
+                if(c == '>') s = CONTENT;
+                break;
+            case CONTENT:
+                if(c == '<') s = LABLE;
+                else {
+      //我们不想保留原始文件中的\n,因为我们想用\n作为html解析之后文本的分隔符
+                  if(c == '\n') {c = ' ';
+		     std::cout << "1: " << c;}
+                      content->push_back(c);
+                                                              
+                    }
+                                                                              break;
+                                                                                          default:
+                                                                                                          break;
+                                                                                                                  }
+                                                                                                                      }
+      
 
+
+    // 首先遍历src_str
+//    for (auto ch : src_str)
+//    {
+//        switch (s)
+//        {
+//        case LABEL:
+//            if(ch == '>') 
+//                s = CONTENT;
+//            break;
+//        case CONTENT:
+//            if (ch == '<')
+//                s = LABEL;
+//            else
+//            {
+//                if (ch == '\n')
+//                    (*content) += " ";
+//                else
+//                    (*content) += ch;
+//            }
+//        default:
+//            break;
+//        }
+//        
+//    }
+//
     return true;
 }
 
@@ -157,7 +179,6 @@ bool Parse(std::vector<std::string> &htmlpath, std::vector<DocInfo_t> *out)
         std::string src_content;
         if (!Util_ns::File_Util::ReadFile(htmlpath[i], &src_content))
             continue;
-
         // 1.先将title提取出来
         std::string _title;
         if (!Extract_Title(src_content, &_title))
